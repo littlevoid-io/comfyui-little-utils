@@ -11,10 +11,23 @@ function store(node, output) {
   const payload = output?.string_cache?.[0];
   if (typeof payload !== "string") return;
 
-  const widget = node.widgets?.find((w) => w.name === "cached");
-  if (!widget || widget.value === payload) return;
+  const widget = (name) => node.widgets?.find((w) => w.name === name);
+  let changed = false;
+  const set = (name, value) => {
+    const w = widget(name);
+    if (!w || w.value === value) return;
+    w.value = value;
+    changed = true;
+  };
 
-  widget.value = payload;
+  set("cached", payload);
+  // The run was armed with "update on next run": disarm and freeze.
+  if (output.string_cache_freeze?.[0] === true && widget("update_once")?.value === true) {
+    set("update_once", false);
+    set("frozen", true);
+  }
+  if (!changed) return;
+
   node.setDirtyCanvas?.(true, true);
   // Mark the workflow as modified so the new cache gets saved.
   app.extensionManager?.workflow?.activeWorkflow?.changeTracker?.captureCanvasState?.();

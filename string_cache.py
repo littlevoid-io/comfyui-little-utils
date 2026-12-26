@@ -4,6 +4,8 @@ Toggle off: the input is passed through and mirrored into the `cached` widget
 (by web/string_cache.js), so the cache is saved with the workflow.
 Toggle on:  the input is ignored and the `cached` widget content is returned.
             Upstream nodes are not executed.
+`update_once`: the next run passes through and stores, then the node freezes
+            itself and the switch turns off.
 
 How upstream is skipped
 -----------------------
@@ -27,6 +29,7 @@ from server import PromptServer
 
 NODE_ID = "StringCache"
 UI_KEY = "string_cache"
+FREEZE_KEY = "string_cache_freeze"
 
 # Sentinel: `text` is absent from kwargs when unconnected or stripped,
 # and None when connected but not yet evaluated.
@@ -68,7 +71,13 @@ def rewrite_prompt(json_data):
         inputs = node.get("inputs")
         if not isinstance(inputs, dict):
             continue
+        armed = inputs.get("update_once", False)
         frozen = inputs.get("frozen")
+        if armed is True:
+            # An armed run is a pass-through run, whatever `frozen` says.
+            frozen = False
+        elif armed is not False:
+            continue  # driven by a link, see below
         if frozen is True:
             # Only cut the link if there is something to return. With an empty
             # cache the link stays, so the node can fill itself once.
@@ -123,6 +132,16 @@ class StringCache(io.ComfyNode):
                     default="",
                     tooltip="Stored text as a JSON list of strings. Edit it while frozen.",
                 ),
+                # Added last so workflows saved before it existed still load.
+                io.Boolean.Input(
+                    "update_once",
+                    display_name="update on next run",
+                    default=False,
+                    optional=True,
+                    label_on="armed",
+                    label_off="off",
+                    tooltip="Arm to refresh the cache on the next run. Afterwards this switches itself off and 'frozen' on.",
+                ),
             ],
             outputs=[io.String.Output(display_name="text", is_output_list=True)],
             is_input_list=True,
@@ -131,16 +150,17 @@ class StringCache(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, frozen, cached, text=MISSING):
+    def check_lazy_status(cls, frozen, cached, update_once=None, text=MISSING):
         if text is MISSING:
             return []
-        if _first(frozen) and decode_cache(_first(cached)):
+        if not _first(update_once) and _first(frozen) and decode_cache(_first(cached)):
             return []
         return ["text"]
 
     @classmethod
-    def execute(cls, frozen, cached, text=MISSING) -> io.NodeOutput:
-        is_frozen = bool(_first(frozen))
+    def execute(cls, frozen, cached, update_once=None, text=MISSING) -> io.NodeOutput:
+        armed = bool(_first(update_once))
+        is_frozen = bool(_first(frozen)) and not armed
         if is_frozen:
             items = decode_cache(_first(cached))
             if items:
@@ -148,12 +168,15 @@ class StringCache(io.ComfyNode):
 
         fresh = [] if text is MISSING else flatten(text)
         if not fresh:
+            if armed:
+                raise ValueError("String Cache is set to update but has no input. Connect 'text'.")
             if is_frozen:
                 raise ValueError("String Cache is frozen but empty. Connect 'text' and run once to fill it.")
             raise ValueError("String Cache has no input. Connect 'text', or turn 'frozen' on to use the stored text.")
 
         # The UI payload is picked up by web/string_cache.js and written to the widget.
-        return io.NodeOutput(fresh, ui={UI_KEY: [encode_cache(fresh)]})
+        # After an armed run the script also switches `update_once` off and `frozen` on.
+        return io.NodeOutput(fresh, ui={UI_KEY: [encode_cache(fresh)], FREEZE_KEY: [armed]})
 
 
 def register_prompt_handler():

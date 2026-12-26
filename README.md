@@ -15,6 +15,8 @@ Freezes a string, or a list of strings. Found under `utilities/little-utils`.
 - **`frozen` off:** the input passes through and is copied into the `cached` box.
 - **`frozen` on:** the input is ignored and the `cached` text is returned. Nodes feeding the input do not run, and changing them does not re-run anything downstream.
 
+- **`update on next run` armed:** the next run passes the input through and stores it, then the node switches `frozen` on and disarms itself. Use it to refresh a frozen cache once.
+
 The cache is stored in the node's `cached` widget, so it is saved with the workflow.
 
 Notes:
