@@ -82,10 +82,31 @@ def rewrite_prompt(json_data):
     return json_data
 
 
+def flatten(value) -> list[str]:
+    """Strings from one input item. An upstream node with an untyped output can
+    hand over a whole Python list as a single item, so nested lists are unpacked."""
+    if value is None:
+        return []
+    if isinstance(value, (list, tuple)):
+        return [s for v in value for s in flatten(v)]
+    return [value if isinstance(value, str) else str(value)]
+
+
+# When this node's result comes from ComfyUI's own cache, the node does not run,
+# so nothing would refresh the widget. This flag makes ComfyUI re-send the stored
+# UI payload in that case. Older ComfyUI versions do not have it.
+_REPLAY_CACHED_UI = (
+    {"has_intermediate_output": True}
+    if "has_intermediate_output" in getattr(io.Schema, "__dataclass_fields__", {})
+    else {}
+)
+
+
 class StringCache(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         return io.Schema(
+            **_REPLAY_CACHED_UI,
             node_id=NODE_ID,
             display_name="String Cache (Freeze)",
             category="utilities/little-utils",
@@ -125,7 +146,7 @@ class StringCache(io.ComfyNode):
             if items:
                 return io.NodeOutput(items)
 
-        fresh = [] if text is MISSING else [str(t) for t in text if t is not None]
+        fresh = [] if text is MISSING else flatten(text)
         if not fresh:
             if is_frozen:
                 raise ValueError("String Cache is frozen but empty. Connect 'text' and run once to fill it.")
