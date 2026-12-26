@@ -10,7 +10,7 @@ Clone this repo into `ComfyUI/custom_nodes/` and restart ComfyUI.
 
 ### String Cache (Freeze)
 
-Freezes a string, or a list of strings. Found under `utils/cache`.
+Freezes a string, or a list of strings. Found under `utilities/little-utils`.
 
 - **`frozen` off:** the input passes through and is copied into the `cached` box.
 - **`frozen` on:** the input is ignored and the `cached` text is returned. Nodes feeding the input do not run, and changing them does not re-run anything downstream.
@@ -24,3 +24,19 @@ Notes:
 - Switching `frozen` on re-runs downstream nodes once, even though the text is the same.
 - The cache is only captured while the workflow's tab is open and active in the browser.
 - If `frozen` is on and `cached` is empty, the input runs once to fill it.
+
+### Seeds List
+
+Builds a list of seeds from one starting seed. Found under `utilities/little-utils`.
+
+- **`fixed`:** the same seed repeated.
+- **`increment` / `decrement`:** the starting seed, then `step` more or less each time.
+- **`random`:** different seeds derived from the starting seed. The same starting seed always gives the same list.
+
+Outputs the first seed on its own, and the whole list.
+
+Notes:
+
+- `step` and `max` are advanced inputs. Seeds stay between 0 and `max` and wrap around past it.
+- Lower `max` to 4294967295 for nodes that only accept 32-bit seeds.
+- `random` gives no repeats unless `count` is larger than the number of seeds available.

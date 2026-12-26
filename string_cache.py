@@ -22,9 +22,7 @@ How upstream is skipped
 import json
 import logging
 
-from typing_extensions import override
-
-from comfy_api.latest import ComfyExtension, io
+from comfy_api.latest import io
 from server import PromptServer
 
 NODE_ID = "StringCache"
@@ -90,7 +88,7 @@ class StringCache(io.ComfyNode):
         return io.Schema(
             node_id=NODE_ID,
             display_name="String Cache (Freeze)",
-            category="utils/cache",
+            category="utilities/little-utils",
             description=(
                 "Off: passes the input through and stores it. "
                 "On: ignores the input and returns the stored text without running upstream nodes."
@@ -137,15 +135,8 @@ class StringCache(io.ComfyNode):
         return io.NodeOutput(fresh, ui={UI_KEY: [encode_cache(fresh)]})
 
 
-class StringCacheExtension(ComfyExtension):
-    @override
-    async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [StringCache]
-
-
-async def comfy_entrypoint() -> StringCacheExtension:
+def register_prompt_handler():
     if PromptServer.instance is not None:
         PromptServer.instance.add_on_prompt_handler(rewrite_prompt)
     else:
         logging.warning("[StringCache] No server instance; prompt rewriting is disabled.")
-    return StringCacheExtension()
