@@ -71,7 +71,8 @@ def rewrite_prompt(json_data):
         inputs = node.get("inputs")
         if not isinstance(inputs, dict):
             continue
-        armed = inputs.get("update_once", False)
+        # API clients written before this input existed do not send it.
+        armed = inputs.setdefault("update_once", False)
         frozen = inputs.get("frozen")
         if armed is True:
             # An armed run is a pass-through run, whatever `frozen` says.
@@ -126,21 +127,19 @@ class StringCache(io.ComfyNode):
             inputs=[
                 io.String.Input("text", force_input=True, lazy=True, optional=True),
                 io.Boolean.Input("frozen", default=False, label_on="frozen", label_off="pass-through"),
+                io.Boolean.Input(
+                    "update_once",
+                    display_name="update on next run",
+                    default=False,
+                    label_on="armed",
+                    label_off="off",
+                    tooltip="Arm to refresh the cache on the next run. Afterwards this switches itself off and 'frozen' on.",
+                ),
                 io.String.Input(
                     "cached",
                     multiline=True,
                     default="",
                     tooltip="Stored text as a JSON list of strings. Edit it while frozen.",
-                ),
-                # Added last so workflows saved before it existed still load.
-                io.Boolean.Input(
-                    "update_once",
-                    display_name="update on next run",
-                    default=False,
-                    optional=True,
-                    label_on="armed",
-                    label_off="off",
-                    tooltip="Arm to refresh the cache on the next run. Afterwards this switches itself off and 'frozen' on.",
                 ),
             ],
             outputs=[io.String.Output(display_name="text", is_output_list=True)],
@@ -150,7 +149,7 @@ class StringCache(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, frozen, cached, update_once=None, text=MISSING):
+    def check_lazy_status(cls, frozen, update_once, cached, text=MISSING):
         if text is MISSING:
             return []
         if not _first(update_once) and _first(frozen) and decode_cache(_first(cached)):
@@ -158,7 +157,7 @@ class StringCache(io.ComfyNode):
         return ["text"]
 
     @classmethod
-    def execute(cls, frozen, cached, update_once=None, text=MISSING) -> io.NodeOutput:
+    def execute(cls, frozen, update_once, cached, text=MISSING) -> io.NodeOutput:
         armed = bool(_first(update_once))
         is_frozen = bool(_first(frozen)) and not armed
         if is_frozen:
