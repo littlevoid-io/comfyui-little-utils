@@ -36,7 +36,7 @@ Builds a list of seeds from one starting seed. Found under `utilities/little-uti
 - **`increment` / `decrement`:** the starting seed, then `step` more or less each time.
 - **`random`:** different seeds derived from the starting seed. The same starting seed always gives the same list.
 
-Outputs the first seed on its own, and the whole list.
+Outputs the first seed on its own, the whole list, and the count.
 
 Notes:
 

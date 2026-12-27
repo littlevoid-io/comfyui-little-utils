@@ -76,6 +76,7 @@ class SeedList(io.ComfyNode):
             outputs=[
                 io.Int.Output(display_name="seed", tooltip="The first seed in the list."),
                 io.Int.Output(display_name="seeds", is_output_list=True, tooltip="The generated seeds, one per item."),
+                io.Int.Output(display_name="count", tooltip="Number of seeds generated."),
             ],
         )
 
@@ -83,4 +84,4 @@ class SeedList(io.ComfyNode):
     def execute(cls, seed, count, sequence, step=1, **kwargs) -> io.NodeOutput:
         # The input is called "max", which would shadow the builtin as a parameter name.
         seeds = make_seeds(seed, count, sequence, step, kwargs.get("max", MAX_SEED))
-        return io.NodeOutput(seeds[0], seeds)
+        return io.NodeOutput(seeds[0], seeds, count)
