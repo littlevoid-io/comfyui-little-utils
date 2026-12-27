@@ -43,3 +43,21 @@ Notes:
 - `step` and `max` are advanced inputs. Seeds stay between 0 and `max` and wrap around past it.
 - Lower `max` to 4294967295 for nodes that only accept 32-bit seeds.
 - `random` gives no repeats unless `count` is larger than the number of seeds available.
+
+### Model Name selectors
+
+Pick a model file with the native dropdown and get its name as text, for example to draw as a label on an image. Found under `utilities/little-utils`.
+
+There is one node per model type: **Diffusion Model Name**, **Checkpoint Name**, **CLIP Name**, **VAE Name** and **LoRA Name**. They do not load anything.
+
+Outputs:
+
+- **combo** (named after the loader's dropdown, e.g. `unet_name`): connect it to the dropdown of a loader node, so the loader and the label always use the same file.
+- **`name`:** the file name without folder or extension, e.g. `flux1-dev`.
+- **`filename`:** the file name as shown in the dropdown, e.g. `flux/flux1-dev.safetensors`.
+- **`path`:** the full path of the file on disk.
+
+Notes:
+
+- The combo output connects to any dropdown, also on loaders from other node packs. The loader reports an error if the file is not in its own list.
+- `path` is empty for VAE entries that are not a single file, such as `pixel_space` or `taesd`.
