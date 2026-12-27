@@ -26,6 +26,7 @@ Notes:
 - Switching `frozen` on re-runs downstream nodes once, even though the text is the same.
 - The cache is only captured while the workflow's tab is open and active in the browser.
 - If `frozen` is on and `cached` is empty, the input runs once to fill it.
+- With no input (unconnected, or the node feeding it is bypassed or muted) the stored text is returned in every mode. An armed node stays armed until the input is back.
 
 ### Seeds List
 

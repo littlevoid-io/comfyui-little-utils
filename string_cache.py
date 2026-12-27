@@ -85,7 +85,9 @@ def rewrite_prompt(json_data):
             if decode_cache(inputs.get("cached")):
                 inputs.pop("text", None)
         elif frozen is False:
-            if isinstance(inputs.get("cached"), str):
+            # With no input (unconnected, or the node feeding it is bypassed or
+            # muted) the stored text is what the node returns, so keep it.
+            if "text" in inputs and isinstance(inputs.get("cached"), str):
                 inputs["cached"] = ""
         # Anything else means `frozen` is driven by a link: leave the prompt
         # alone. Upstream is still skipped at run time via check_lazy_status.
@@ -160,18 +162,19 @@ class StringCache(io.ComfyNode):
     def execute(cls, frozen, update_once, cached, text=MISSING) -> io.NodeOutput:
         armed = bool(_first(update_once))
         is_frozen = bool(_first(frozen)) and not armed
-        if is_frozen:
+        # No input (unconnected, or the node feeding it is bypassed or muted):
+        # fall back to the stored text in every mode. An armed node stays armed,
+        # because no UI payload is sent, and updates once the input is back.
+        if is_frozen or text is MISSING:
             items = decode_cache(_first(cached))
             if items:
                 return io.NodeOutput(items)
 
         fresh = [] if text is MISSING else flatten(text)
         if not fresh:
-            if armed:
-                raise ValueError("String Cache is set to update but has no input. Connect 'text'.")
-            if is_frozen:
-                raise ValueError("String Cache is frozen but empty. Connect 'text' and run once to fill it.")
-            raise ValueError("String Cache has no input. Connect 'text', or turn 'frozen' on to use the stored text.")
+            if text is MISSING:
+                raise ValueError("String Cache has no input and nothing stored. Connect 'text' and run once to fill it.")
+            raise ValueError("String Cache received no text from its input.")
 
         # The UI payload is picked up by web/string_cache.js and written to the widget.
         # After an armed run the script also switches `update_once` off and `frozen` on.
