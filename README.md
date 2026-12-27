@@ -10,7 +10,7 @@ Clone this repo into `ComfyUI/custom_nodes/` and restart ComfyUI.
 
 ### String Cache (Freeze)
 
-Freezes a string, or a list of strings. Found under `utilities/little-utils`.
+Freezes a string, or a list of strings. Found under `Little Utils`.
 
 - **`frozen` off:** the input passes through and is copied into the `cached` box.
 - **`frozen` on:** the input is ignored and the `cached` text is returned. Nodes feeding the input do not run, and changing them does not re-run anything downstream.
@@ -30,7 +30,7 @@ Notes:
 
 ### Seeds List
 
-Builds a list of seeds from one starting seed. Found under `utilities/little-utils`.
+Builds a list of seeds from one starting seed. Found under `Little Utils`.
 
 - **`fixed`:** the same seed repeated.
 - **`increment` / `decrement`:** the starting seed, then `step` more or less each time.
@@ -46,7 +46,7 @@ Notes:
 
 ### XY Plot Lists
 
-Turns a set of X and Y values into two lists you can feed into an XY plot. Found under `utilities/little-utils`.
+Turns a set of X and Y values into two lists you can feed into an XY plot. Found under `Little Utils`.
 
 - **`cols` / `rows`:** how many X and Y values you want. The node shows one `x_N` field per column and one `y_N` field per row, each starting at 0.0.
 - **Outputs:** every combination of X and Y, as an X list and a Y list of the same length (`cols` × `rows`).
@@ -59,9 +59,10 @@ Notes:
 - Int drops the decimals (1.9 becomes 1). Bool is false for 0 and true for anything else.
 - String always has two decimals (`2.00`, `0.25`).
 - Up to 16 columns and 16 rows. Lowering a count hides the extra fields but keeps their values.
+
 ### Model Name selectors
 
-Pick a model file with the native dropdown and get its name as text, for example to draw as a label on an image. Found under `utilities/little-utils`.
+Pick a model file with the native dropdown and get its name as text, for example to draw as a label on an image. Found under `Little Utils`.
 
 There is one node per model type: **Diffusion Model Name**, **Checkpoint Name**, **CLIP Name**, **VAE Name** and **LoRA Name**. They do not load anything.
 
