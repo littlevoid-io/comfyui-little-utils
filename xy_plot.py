@@ -15,7 +15,7 @@ def make_grid(xs: list[float], ys: list[float]) -> tuple[list[float], list[float
 
 
 def to_string(value: float) -> str:
-    """Always two decimals, so labels line up: 2 -> "2.00", 0.125 -> "0.13"."""
+    """Always two decimals, so labels line up: 2 -> "2.00", 2.567 -> "2.57"."""
     text = f"{value:.2f}"
     # Tiny negatives would round to "-0.00".
     return "0.00" if text == "-0.00" else text
