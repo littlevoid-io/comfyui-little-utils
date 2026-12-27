@@ -44,6 +44,21 @@ Notes:
 - Lower `max` to 4294967295 for nodes that only accept 32-bit seeds.
 - `random` gives no repeats unless `count` is larger than the number of seeds available.
 
+### XY Plot Lists
+
+Turns a set of X and Y values into two lists you can feed into an XY plot. Found under `utilities/little-utils`.
+
+- **`cols` / `rows`:** how many X and Y values you want. The node shows one `x_N` field per column and one `y_N` field per row, each starting at 0.0.
+- **Outputs:** every combination of X and Y, as an X list and a Y list of the same length (`cols` × `rows`).
+
+Each pair of lists comes as float, int, string, and bool.
+
+Notes:
+
+- Combinations go row by row: all X values for `y_1`, then all X values for `y_2`, and so on.
+- Int drops the decimals (1.9 becomes 1). Bool is false for 0 and true for anything else.
+- String always has two decimals (`2.00`, `0.25`).
+- Up to 16 columns and 16 rows. Lowering a count hides the extra fields but keeps their values.
 ### Model Name selectors
 
 Pick a model file with the native dropdown and get its name as text, for example to draw as a label on an image. Found under `utilities/little-utils`.
