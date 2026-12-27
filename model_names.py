@@ -82,6 +82,57 @@ CLIPName = _selector(
     "CLIPName", "CLIP", "text_encoders", "clip_name", ["clip name", "text encoder name", "clip label"]
 )
 VAEName = _selector("VAEName", "VAE", "vae", "vae_name", ["vae name", "vae label"], options=_vae_options)
-LoraName = _selector("LoraName", "LoRA", "loras", "lora_name", ["lora name", "lora label"])
+
+
+def lora_label(name: str, strength: float, labels: str | None = None) -> str:
+    """`name (strength)`, appended to `labels` when there are any."""
+    label = f"{name} ({round(strength, 2):g})"
+    return f"{labels}, {label}" if labels and labels.strip() else label
+
+
+class LoraName(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="LoraName",
+            display_name="LoRA Name",
+            category="utilities/little-utils",
+            search_aliases=["lora name", "lora label", "lora list", "lora stack label"],
+            description="Selects a LoRA file without loading it. Outputs its name as strings, and as a combo "
+            "to connect to a loader's dropdown. Chain several through `labels` to get one label for all of them.",
+            inputs=[
+                io.Combo.Input("lora_name", options=folder_paths.get_filename_list("loras"), tooltip="The LoRA file."),
+                io.Float.Input(
+                    "strength",
+                    default=1.0,
+                    min=-100.0,
+                    max=100.0,
+                    step=0.01,
+                    tooltip="Strength shown in the label. Connect the `strength` output to the loader to keep them the same.",
+                ),
+                io.String.Input(
+                    "labels",
+                    optional=True,
+                    force_input=True,
+                    tooltip="Labels from a previous LoRA Name node. This LoRA is added to the end.",
+                ),
+            ],
+            outputs=[
+                ComboOut.Output(display_name="lora_name", tooltip="Connect to the dropdown of a loader node."),
+                io.String.Output(display_name="name", tooltip="File name without folder or extension."),
+                io.String.Output(display_name="filename", tooltip="File name as shown in the dropdown."),
+                io.String.Output(display_name="path", tooltip="Full path of the file on disk."),
+                io.Float.Output(display_name="strength", tooltip="Connect to the strength of a loader node."),
+                io.String.Output(
+                    display_name="labels", tooltip="Names and strengths of this LoRA and the ones chained before it."
+                ),
+            ],
+        )
+
+    @classmethod
+    def execute(cls, lora_name, strength=1.0, labels=None) -> io.NodeOutput:
+        name, filename, path = describe("loras", lora_name)
+        return io.NodeOutput(lora_name, name, filename, path, strength, lora_label(name, strength, labels))
+
 
 NODES = [DiffusionModelName, CheckpointName, CLIPName, VAEName, LoraName]

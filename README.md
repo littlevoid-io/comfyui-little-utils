@@ -57,6 +57,11 @@ Outputs:
 - **`filename`:** the file name as shown in the dropdown, e.g. `flux/flux1-dev.safetensors`.
 - **`path`:** the full path of the file on disk.
 
+**LoRA Name** also has a `strength` and can be chained, to get one label for several LoRAs:
+
+- **`strength`** (input and output): the strength shown in the label. Connect the output to the loader's strength so both stay the same.
+- **`labels`** (input and output): connect the `labels` output of one LoRA Name node to the `labels` input of the next. The last node outputs all of them, e.g. `detail_v2 (0.8), film_grain (0.5)`.
+
 Notes:
 
 - The combo output connects to any dropdown, also on loaders from other node packs. The loader reports an error if the file is not in its own list.
