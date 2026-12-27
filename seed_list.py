@@ -37,7 +37,7 @@ class SeedList(io.ComfyNode):
         return io.Schema(
             node_id="SeedList",
             display_name="Seeds List",
-            category="utilities/little-utils",
+            category="Little Utils",
             search_aliases=["seed list", "seeds", "generate seeds", "batch seeds"],
             description="Generates a list of seeds from a starting seed using a fixed, random, increment, or decrement sequence.",
             inputs=[

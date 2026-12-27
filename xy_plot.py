@@ -53,7 +53,7 @@ class XYPlotLists(io.ComfyNode):
         return io.Schema(
             node_id="XYPlotLists",
             display_name="XY Plot Lists",
-            category="utilities/little-utils",
+            category="Little Utils",
             search_aliases=["xy plot", "xy grid", "grid values", "combinations", "cartesian product"],
             description=(
                 "Takes one value per column (X) and per row (Y) and outputs every combination "

@@ -50,7 +50,7 @@ def _selector(node_id: str, label: str, folder: str, widget: str, aliases: list[
             return io.Schema(
                 node_id=node_id,
                 display_name=f"{label} Name",
-                category="utilities/little-utils",
+                category="Little Utils",
                 search_aliases=aliases,
                 description=f"Selects a {label} file without loading it. Outputs its name as strings, "
                 "and as a combo to connect to a loader's dropdown.",
@@ -96,7 +96,7 @@ class LoraName(io.ComfyNode):
         return io.Schema(
             node_id="LoraName",
             display_name="LoRA Name",
-            category="utilities/little-utils",
+            category="Little Utils",
             search_aliases=["lora name", "lora label", "lora list", "lora stack label"],
             description="Selects a LoRA file without loading it. Outputs its name as strings, and as a combo "
             "to connect to a loader's dropdown. Chain several through `labels` to get one label for all of them.",

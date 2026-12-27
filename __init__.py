@@ -13,8 +13,7 @@ WEB_DIRECTORY = "./web"
 class LittleUtilsExtension(ComfyExtension):
     @override
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [StringCache, SeedList, XYPlotLists]
-        return [StringCache, SeedList, *MODEL_NAME_NODES]
+        return [StringCache, SeedList, XYPlotLists, *MODEL_NAME_NODES]
 
 
 async def comfy_entrypoint() -> LittleUtilsExtension:

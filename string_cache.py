@@ -121,7 +121,7 @@ class StringCache(io.ComfyNode):
             **_REPLAY_CACHED_UI,
             node_id=NODE_ID,
             display_name="String Cache (Freeze)",
-            category="utilities/little-utils",
+            category="Little Utils",
             description=(
                 "Off: passes the input through and stores it. "
                 "On: ignores the input and returns the stored text without running upstream nodes."
