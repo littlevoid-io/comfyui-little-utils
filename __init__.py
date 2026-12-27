@@ -4,6 +4,7 @@ from comfy_api.latest import ComfyExtension, io
 
 from .seed_list import SeedList
 from .string_cache import StringCache, register_prompt_handler
+from .xy_plot import XYPlotLists
 
 WEB_DIRECTORY = "./web"
 
@@ -11,7 +12,7 @@ WEB_DIRECTORY = "./web"
 class LittleUtilsExtension(ComfyExtension):
     @override
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [StringCache, SeedList]
+        return [StringCache, SeedList, XYPlotLists]
 
 
 async def comfy_entrypoint() -> LittleUtilsExtension:
