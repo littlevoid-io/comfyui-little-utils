@@ -15,8 +15,10 @@ def make_grid(xs: list[float], ys: list[float]) -> tuple[list[float], list[float
 
 
 def to_string(value: float) -> str:
-    """Whole numbers print without a decimal point, so they make clean labels."""
-    return str(int(value)) if value.is_integer() else repr(value)
+    """Always two decimals, so labels line up: 2 -> "2.00", 0.125 -> "0.13"."""
+    text = f"{value:.2f}"
+    # Tiny negatives would round to "-0.00".
+    return "0.00" if text == "-0.00" else text
 
 
 def axis_inputs(axis: str, label: str) -> list[io.Float.Input]:

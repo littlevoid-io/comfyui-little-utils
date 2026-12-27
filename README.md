@@ -57,5 +57,5 @@ Notes:
 
 - Combinations go row by row: all X values for `y_1`, then all X values for `y_2`, and so on.
 - Int drops the decimals (1.9 becomes 1). Bool is false for 0 and true for anything else.
-- String shows whole numbers without a decimal point (`2`, not `2.0`).
+- String always has two decimals (`2.00`, `0.25`).
 - Up to 16 columns and 16 rows. Lowering a count hides the extra fields but keeps their values.
