@@ -59,3 +59,25 @@ Notes:
 - Int drops the decimals (1.9 becomes 1). Bool is false for 0 and true for anything else.
 - String always has two decimals (`2.00`, `0.25`).
 - Up to 16 columns and 16 rows. Lowering a count hides the extra fields but keeps their values.
+### Model Name selectors
+
+Pick a model file with the native dropdown and get its name as text, for example to draw as a label on an image. Found under `utilities/little-utils`.
+
+There is one node per model type: **Diffusion Model Name**, **Checkpoint Name**, **CLIP Name**, **VAE Name** and **LoRA Name**. They do not load anything.
+
+Outputs:
+
+- **combo** (named after the loader's dropdown, e.g. `unet_name`): connect it to the dropdown of a loader node, so the loader and the label always use the same file.
+- **`name`:** the file name without folder or extension, e.g. `flux1-dev`.
+- **`filename`:** the file name as shown in the dropdown, e.g. `flux/flux1-dev.safetensors`.
+- **`path`:** the full path of the file on disk.
+
+**LoRA Name** also has a `strength` and can be chained, to get one label for several LoRAs:
+
+- **`strength`** (input and output): the strength shown in the label. Connect the output to the loader's strength so both stay the same.
+- **`labels`** (input and output): connect the `labels` output of one LoRA Name node to the `labels` input of the next. The last node outputs all of them, e.g. `detail_v2 (0.8), film_grain (0.5)`.
+
+Notes:
+
+- The combo output connects to any dropdown, also on loaders from other node packs. The loader reports an error if the file is not in its own list.
+- `path` is empty for VAE entries that are not a single file, such as `pixel_space` or `taesd`.
