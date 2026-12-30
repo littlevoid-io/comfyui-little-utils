@@ -44,6 +44,24 @@ Notes:
 - Lower `max` to 4294967295 for nodes that only accept 32-bit seeds.
 - `random` gives no repeats unless `count` is larger than the number of seeds available.
 
+### Random Select
+
+Picks random items from a list of strings or from a block of text. Found under `Little Utils`.
+
+- **`text`:** type the items in, one per line. Or connect a string, or a list of strings.
+- **`delimiter`:** what separates the items in the text. Defaults to `\n` (a line break).
+- **`seed`:** the same seed always gives the same pick. Set it to randomize for a new pick each run, or connect a seed.
+- **`count`:** how many items to pick. Defaults to 1.
+
+Outputs the picked items as a list.
+
+Notes:
+
+- A connected list with more than one string is used as is, one item per string. A single string is split on the delimiter.
+- In `delimiter`, write `\n` for a line break and `\t` for a tab. Leave it empty to not split.
+- Items are trimmed and blank ones are dropped.
+- No item is picked twice unless `count` is larger than the number of items.
+
 ### XY Plot Lists
 
 Turns a set of X and Y values into two lists you can feed into an XY plot. Found under `Little Utils`.
